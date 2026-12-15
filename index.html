@@ -34,7 +34,8 @@
     .pager { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .pager::-webkit-scrollbar { display: none; }
     .page { flex: 0 0 100%; height: 100%; scroll-snap-align: start; overflow-y: auto; }
-    .body { min-height: 100%; max-width: 480px; margin: 0 auto; padding: 16px 20px 12px; display: flex; flex-direction: column; gap: 16px; }
+    /* Extra top padding keeps titles below the blur iOS draws under the status bar. */
+    .body { min-height: 100%; max-width: 480px; margin: 0 auto; padding: 40px 20px 12px; display: flex; flex-direction: column; gap: 16px; }
 
     .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .title { font: 800 26px var(--f-display); letter-spacing: -.02em; }
@@ -92,7 +93,7 @@
     .empty { font-size: 13px; color: var(--muted); }
 
     /* Setup screen (only when the app has no key yet) */
-    .setup { max-width: 480px; margin: 0 auto; padding: 32px 20px; display: grid; gap: 14px; }
+    .setup { max-width: 480px; margin: 0 auto; padding: 48px 20px 32px; display: grid; gap: 14px; }
     .setup p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
     .setup textarea { width: 100%; height: 110px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: 12px var(--f-mono); }
     .setup button { height: 48px; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 800; font-size: 15px; }
