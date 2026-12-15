@@ -35,7 +35,7 @@
     .pager::-webkit-scrollbar { display: none; }
     .page { flex: 0 0 100%; height: 100%; scroll-snap-align: start; overflow-y: auto; }
     /* Extra top padding keeps titles below the blur iOS draws under the status bar. */
-    .body { min-height: 100%; max-width: 480px; margin: 0 auto; padding: 40px 20px 12px; display: flex; flex-direction: column; gap: 16px; }
+    .body { min-height: 100%; max-width: 480px; margin: 0 auto; padding: 40px 20px 36px; display: flex; flex-direction: column; gap: 16px; }
 
     .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .title { font: 800 26px var(--f-display); letter-spacing: -.02em; }
@@ -66,8 +66,9 @@
     .rows > div:last-child { border-bottom: 1px solid var(--line); }
     .rows .v { font: 600 16px var(--f-mono); white-space: nowrap; }
     .rows .v.hl { color: var(--accent); }
-    .dots { display: flex; justify-content: center; gap: 6px; padding-top: 2px; }
-    .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+    /* Page dots stay fixed at the bottom while the pages swipe underneath. */
+    .dots { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+    .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .2s ease; }
     .dots i.on { background: var(--fg); }
 
     /* Page 2 */
@@ -129,13 +130,13 @@
         <div><span class="k">Time out</span><span class="v" id="tout">–</span></div>
         <div><span class="k">Hours</span><span class="v" id="hrs">–</span></div>
       </div>
-      <div class="dots"><i class="on"></i><i></i></div>
     </div></section>
 
     <section class="page" aria-label="Progress"><div class="body" id="progress">
       <div class="top"><span class="title">Progress</span><span class="date">Loading…</span></div>
     </div></section>
   </div>
+  <div class="dots" id="dots" hidden aria-hidden="true"><i class="on"></i><i></i></div>
 
   <script>
     const SHIFT = 540, ROUND = 15, R = 112, C = 2 * Math.PI * R, PERIOD_MAX = 184, STORE = 'nestern-config';
@@ -233,8 +234,7 @@
         <div class="bar ${reached ? 'goal' : ''}"><i style="width:${clamp01(s.total / s.goal) * 100}%"></i></div>
         <div class="card"><div class="row"><span>Hours per pay period</span><span class="due">${due}</span></div>${periods}</div>
         <div class="card">${rows ? `<table><thead><tr><th>DAY</th><th>IN</th><th>OUT</th><th>HRS</th></tr></thead><tbody>${rows}</tbody></table>`
-          : '<span class="empty">No days logged in this pay period yet.</span>'}</div>
-        <div class="dots" style="margin-top:auto"><i></i><i class="on"></i></div>`;
+          : '<span class="empty">No days logged in this pay period yet.</span>'}</div>`;
     }
 
     function show(s) {
@@ -281,6 +281,13 @@
       cfg = c;
       document.getElementById('setup').hidden = true;
       document.getElementById('pager').hidden = false;
+      document.getElementById('dots').hidden = false;
+      // Light the dot for the page that is mostly in view.
+      const pager = document.getElementById('pager'), dots = document.querySelectorAll('#dots i');
+      pager.addEventListener('scroll', () => {
+        const i = Math.round(pager.scrollLeft / pager.clientWidth);
+        dots.forEach((d, j) => d.classList.toggle('on', i === j));
+      }, { passive: true });
       refresh();
       setInterval(() => { if (state) renderToday(); }, 30000);
       // Reload data when the app comes back to the foreground (e.g. next morning).
